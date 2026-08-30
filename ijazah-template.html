@@ -1,0 +1,485 @@
+<!DOCTYPE html>
+<html lang="id">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Template Ijazah - Fakultas Bisnis dan Ekonomika UBAYA</title>
+    <script src="https://cdnjs.cloudflare.com/ajax/libs/html2pdf.js/0.10.1/html2pdf.bundle.min.js"></script>
+    <style>
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+        }
+
+        body {
+            font-family: 'Georgia', serif;
+            background: linear-gradient(135deg, #0a1628 0%, #1a3a5c 50%, #0d2137 100%);
+            min-height: 100vh;
+            padding: 40px 20px;
+            color: #1a3a5c;
+        }
+
+        .container {
+            max-width: 1200px;
+            margin: 0 auto;
+        }
+
+        h1 {
+            text-align: center;
+            color: #ffffff;
+            font-size: 2rem;
+            margin-bottom: 10px;
+            text-shadow: 2px 2px 4px rgba(0,0,0,0.3);
+        }
+
+        .subtitle {
+            text-align: center;
+            color: #7eb8d4;
+            margin-bottom: 30px;
+            font-size: 1rem;
+        }
+
+        .controls {
+            background: rgba(255, 255, 255, 0.95);
+            border-radius: 12px;
+            padding: 25px;
+            margin-bottom: 30px;
+            box-shadow: 0 8px 32px rgba(0, 0, 0, 0.3);
+            display: flex;
+            flex-wrap: wrap;
+            gap: 20px;
+            align-items: flex-end;
+            justify-content: center;
+        }
+
+        .form-group {
+            display: flex;
+            flex-direction: column;
+            gap: 6px;
+        }
+
+        .form-group label {
+            font-weight: bold;
+            color: #1a3a5c;
+            font-size: 0.9rem;
+        }
+
+        .form-group input, .form-group select {
+            padding: 10px 14px;
+            border: 2px solid #2c5f8a;
+            border-radius: 6px;
+            font-size: 1rem;
+            min-width: 250px;
+            font-family: inherit;
+            transition: border-color 0.3s;
+        }
+
+        .form-group input:focus, .form-group select:focus {
+            outline: none;
+            border-color: #4a9fd4;
+            box-shadow: 0 0 0 3px rgba(74, 159, 212, 0.2);
+        }
+
+        .btn {
+            padding: 12px 28px;
+            border: none;
+            border-radius: 6px;
+            font-size: 1rem;
+            font-weight: bold;
+            cursor: pointer;
+            transition: all 0.3s;
+            font-family: inherit;
+        }
+
+        .btn-primary {
+            background: linear-gradient(135deg, #1a3a5c, #2c5f8a);
+            color: white;
+        }
+
+        .btn-primary:hover {
+            background: linear-gradient(135deg, #2c5f8a, #4a9fd4);
+            transform: translateY(-2px);
+            box-shadow: 0 4px 12px rgba(44, 95, 138, 0.4);
+        }
+
+        .btn-success {
+            background: linear-gradient(135deg, #1a6b3c, #2d9f5e);
+            color: white;
+        }
+
+        .btn-success:hover {
+            background: linear-gradient(135deg, #2d9f5e, #3dc06e);
+            transform: translateY(-2px);
+            box-shadow: 0 4px 12px rgba(45, 159, 94, 0.4);
+        }
+
+        .diploma-wrapper {
+            display: flex;
+            justify-content: center;
+        }
+
+        #diploma {
+            width: 297mm;
+            height: 210mm;
+            background: #fffdf5;
+            position: relative;
+            box-shadow: 0 12px 48px rgba(0, 0, 0, 0.4);
+            overflow: hidden;
+            border: 3px solid #1a3a5c;
+        }
+
+        .diploma-border {
+            position: absolute;
+            top: 12px;
+            left: 12px;
+            right: 12px;
+            bottom: 12px;
+            border: 2px solid #2c5f8a;
+        }
+
+        .diploma-border-inner {
+            position: absolute;
+            top: 18px;
+            left: 18px;
+            right: 18px;
+            bottom: 18px;
+            border: 1px solid #4a9fd4;
+        }
+
+        .corner-ornament {
+            position: absolute;
+            width: 80px;
+            height: 80px;
+            border: 2px solid #2c5f8a;
+        }
+
+        .corner-ornament::before {
+            content: '';
+            position: absolute;
+            inset: 6px;
+            border: 1px solid #4a9fd4;
+        }
+
+        .corner-tl { top: 24px; left: 24px; border-right: none; border-bottom: none; }
+        .corner-tr { top: 24px; right: 24px; border-left: none; border-bottom: none; }
+        .corner-bl { bottom: 24px; left: 24px; border-right: none; border-top: none; }
+        .corner-br { bottom: 24px; right: 24px; border-left: none; border-top: none; }
+
+        .diploma-content {
+            position: relative;
+            z-index: 2;
+            padding: 50px 60px;
+            height: 100%;
+            display: flex;
+            flex-direction: column;
+            align-items: center;
+            text-align: center;
+        }
+
+        .university-header {
+            display: flex;
+            align-items: center;
+            gap: 20px;
+            margin-bottom: 10px;
+        }
+
+        .logo-placeholder {
+            width: 75px;
+            height: 75px;
+            background: linear-gradient(135deg, #1a3a5c, #2c5f8a);
+            border-radius: 50%;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            border: 3px solid #c9a84c;
+            overflow: hidden;
+            flex-shrink: 0;
+        }
+
+        .logo-placeholder img {
+            width: 100%;
+            height: 100%;
+            object-fit: cover;
+            border-radius: 50%;
+        }
+
+        .university-name {
+            font-size: 1.6rem;
+            font-weight: bold;
+            color: #1a3a5c;
+            letter-spacing: 1px;
+        }
+
+        .faculty-name {
+            font-size: 1.15rem;
+            color: #2c5f8a;
+            font-weight: bold;
+            margin-top: 4px;
+        }
+
+        .university-address {
+            font-size: 0.75rem;
+            color: #555;
+            margin-top: 6px;
+            line-height: 1.5;
+        }
+
+        .diploma-title {
+            margin: 20px 0 8px;
+            font-size: 2.2rem;
+            font-weight: bold;
+            color: #1a3a5c;
+            letter-spacing: 6px;
+            text-transform: uppercase;
+            border-bottom: 3px double #c9a84c;
+            padding-bottom: 8px;
+        }
+
+        .diploma-number {
+            font-size: 0.85rem;
+            color: #555;
+            margin-bottom: 16px;
+            letter-spacing: 1px;
+        }
+
+        .diploma-body {
+            flex: 1;
+            display: flex;
+            flex-direction: column;
+            justify-content: center;
+            width: 100%;
+        }
+
+        .body-text {
+            font-size: 0.95rem;
+            color: #333;
+            line-height: 1.8;
+        }
+
+        .recipient-name {
+            font-size: 1.8rem;
+            font-weight: bold;
+            color: #1a3a5c;
+            margin: 10px 0;
+            font-family: 'Georgia', serif;
+            border-bottom: 2px solid #c9a84c;
+            padding-bottom: 4px;
+            display: inline-block;
+            min-width: 300px;
+        }
+
+        .body-continue {
+            font-size: 0.95rem;
+            color: #333;
+            margin-top: 10px;
+            line-height: 1.8;
+        }
+
+        .year-info {
+            font-size: 1rem;
+            color: #2c5f8a;
+            font-weight: bold;
+            margin-top: 6px;
+        }
+
+        .signature-section {
+            display: flex;
+            justify-content: space-between;
+            width: 100%;
+            margin-top: 20px;
+            padding: 0 30px;
+        }
+
+        .signature-box {
+            text-align: center;
+            width: 200px;
+        }
+
+        .signature-label {
+            font-size: 0.8rem;
+            color: #555;
+            margin-bottom: 50px;
+        }
+
+        .signature-line {
+            border-top: 1px solid #333;
+            padding-top: 6px;
+            font-size: 0.85rem;
+            color: #1a3a5c;
+            font-weight: bold;
+        }
+
+        .watermark {
+            position: absolute;
+            top: 50%;
+            left: 50%;
+            transform: translate(-50%, -50%);
+            font-size: 8rem;
+            color: rgba(26, 58, 92, 0.03);
+            font-weight: bold;
+            pointer-events: none;
+            z-index: 1;
+            letter-spacing: 10px;
+        }
+
+        .gold-line {
+            width: 60%;
+            height: 2px;
+            background: linear-gradient(90deg, transparent, #c9a84c, transparent);
+            margin: 8px 0;
+        }
+
+        @media print {
+            body {
+                background: white;
+                padding: 0;
+            }
+            .controls, h1, .subtitle {
+                display: none;
+            }
+            #diploma {
+                box-shadow: none;
+                border: none;
+            }
+        }
+    </style>
+</head>
+<body>
+    <div class="container">
+        <h1>Template Ijazah Generator</h1>
+        <p class="subtitle">Fakultas Bisnis dan Ekonomika - Universitas Surabaya (UBAYA)</p>
+
+        <div class="controls">
+            <div class="form-group">
+                <label for="inputNama">Nama Lengkap</label>
+                <input type="text" id="inputNama" placeholder="Masukkan nama lengkap..." value="John Doe">
+            </div>
+            <div class="form-group">
+                <label for="inputNIM">NIM</label>
+                <input type="text" id="inputNIM" placeholder="Masukkan NIM..." value="2021001234">
+            </div>
+            <div class="form-group">
+                <label for="inputTahun">Tahun Angkatan</label>
+                <select id="inputTahun">
+                    <option value="2020">2020</option>
+                    <option value="2021" selected>2021</option>
+                    <option value="2022">2022</option>
+                    <option value="2023">2023</option>
+                    <option value="2024">2024</option>
+                    <option value="2025">2025</option>
+                </select>
+            </div>
+            <div class="form-group">
+                <label for="inputGelar">Gelar</label>
+                <select id="inputGelar">
+                    <option value="Sarjana Ekonomi (S.E.)" selected>Sarjana Ekonomi (S.E.)</option>
+                    <option value="Sarjana Manajemen (S.M.)">Sarjana Manajemen (S.M.)</option>
+                    <option value="Sarjana Akuntansi (S.Ak.)">Sarjana Akuntansi (S.Ak.)</option>
+                </select>
+            </div>
+            <button class="btn btn-success" onclick="savePDF()">Simpan sebagai PDF</button>
+        </div>
+
+        <div class="diploma-wrapper">
+            <div id="diploma">
+                <div class="diploma-border"></div>
+                <div class="diploma-border-inner"></div>
+                <div class="corner-ornament corner-tl"></div>
+                <div class="corner-ornament corner-tr"></div>
+                <div class="corner-ornament corner-bl"></div>
+                <div class="corner-ornament corner-br"></div>
+                <div class="watermark">UBAYA</div>
+
+                <div class="diploma-content">
+                    <div class="university-header">
+                        <div class="logo-placeholder"><img src="https://upload.wikimedia.org/wikipedia/id/7/72/Universitas-surabaya.png" alt="Logo UBAYA" onerror="this.style.display='none';this.parentElement.innerHTML='UBAYA'"></div>
+                        <div>
+                            <div class="university-name">UNIVERSITAS SURABAYA</div>
+                            <div class="faculty-name">FAKULTAS BISNIS DAN EKONOMIKA</div>
+                            <div class="university-address">
+                                Jl. Raya Kalirungkut, Surabaya 60293, Jawa Timur, Indonesia<br>
+                                Telp: (031) 298-1100 | Fax: (031) 298-1101 | www.ubaya.ac.id
+                            </div>
+                        </div>
+                    </div>
+
+                    <div class="gold-line"></div>
+
+                    <div class="diploma-title">Ijazah</div>
+                    <div class="diploma-number" id="diplomaNumber">No. FE/2021/001234</div>
+
+                    <div class="diploma-body">
+                        <p class="body-text">Dengan ini diterangkan bahwa:</p>
+                        <div class="recipient-name" id="displayName">John Doe</div>
+                        <p class="body-continue">
+                            NIM: <span id="displayNIM">2021001234</span><br>
+                            telah menyelesaikan seluruh persyaratan akademik dan dinyatakan lulus sebagai
+                        </p>
+                        <div class="year-info" id="displayGelar">Sarjana Ekonomi (S.E.)</div>
+                        <p class="body-continue">
+                            di Fakultas Bisnis dan Ekonomika Universitas Surabaya<br>
+                            sejak tahun angkatan <span id="displayTahun">2021</span>
+                        </p>
+                    </div>
+
+                    <div class="signature-section">
+                        <div class="signature-box">
+                            <div class="signature-label">Dekan Fakultas<br>Bisnis dan Ekonomika</div>
+                            <div class="signature-line">Prof. Dr. Putu Anom Mahadwartha, S.E., M.M.</div>
+                        </div>
+                        <div class="signature-box">
+                            <div class="signature-label">Rektor<br>Universitas Surabaya</div>
+                            <div class="signature-line">Dr. Ir. Benny Lianto, MMBAT.</div>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <script>
+        const inputNama = document.getElementById('inputNama');
+        const inputNIM = document.getElementById('inputNIM');
+        const inputTahun = document.getElementById('inputTahun');
+        const inputGelar = document.getElementById('inputGelar');
+
+        const displayName = document.getElementById('displayName');
+        const displayNIM = document.getElementById('displayNIM');
+        const displayTahun = document.getElementById('displayTahun');
+        const displayGelar = document.getElementById('displayGelar');
+        const diplomaNumber = document.getElementById('diplomaNumber');
+
+        function updateDiploma() {
+            displayName.textContent = inputNama.value || '-';
+            displayNIM.textContent = inputNIM.value || '-';
+            displayTahun.textContent = inputTahun.value;
+            displayGelar.textContent = inputGelar.value;
+
+            const nim = inputNIM.value || '0000000000';
+            const tahun = inputTahun.value;
+            diplomaNumber.textContent = `No. FE/${tahun}/${nim}`;
+        }
+
+        inputNama.addEventListener('input', updateDiploma);
+        inputNIM.addEventListener('input', updateDiploma);
+        inputTahun.addEventListener('change', updateDiploma);
+        inputGelar.addEventListener('change', updateDiploma);
+
+        function savePDF() {
+            const element = document.getElementById('diploma');
+            const nama = inputNama.value || 'Ijazah';
+            const opt = {
+                margin: 0,
+                filename: `Ijazah_${nama.replace(/\s+/g, '_')}.pdf`,
+                image: { type: 'jpeg', quality: 0.98 },
+                html2canvas: { scale: 2, useCORS: true, letterRendering: true },
+                jsPDF: { unit: 'mm', format: 'a4', orientation: 'landscape' }
+            };
+            html2pdf().set(opt).from(element).save();
+        }
+
+        updateDiploma();
+    </script>
+</body>
+</html>
